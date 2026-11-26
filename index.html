@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class 10 - Multi-Agent Systems in Langflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbf9f5; --paper-2:#ffffff; --ink:#1a1a17; --ink-2:#4a4a42; --ink-3:#7a7a70;
+  --rule:#e3ded4; --rule-2:#d2cbbe;
+  --accent:#0f5e55; --accent-2:#0a4a43; --accent-soft:#e6f0ee;
+  --amber:#8a5a00; --amber-soft:#fdf3e0;
+  --violet:#54407f; --violet-soft:#efeaf8;
+  --rose:#8d3a46; --rose-soft:#fbecee;
+  --b1:#0f5e55; --b2:#c98a2e; --b3:#54407f; --b4:#8d3a46; --b5:#3a6b8c;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --serif:'Fraunces',Georgia,serif;
+  --shadow:0 1px 2px rgba(26,26,23,.05),0 8px 24px -12px rgba(26,26,23,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#15171a; --paper-2:#1c1f23; --ink:#eceae4; --ink-2:#b4b2aa; --ink-3:#85837c;
+    --rule:#2b2f34; --rule-2:#3a3f45;
+    --accent:#5fc0b2; --accent-2:#8ad6c9; --accent-soft:#16302d;
+    --amber:#e0a94a; --amber-soft:#2e2515;
+    --violet:#b39ae8; --violet-soft:#241e33;
+    --rose:#e095a0; --rose-soft:#2e1c20;
+    --b1:#5fc0b2; --b2:#e0a94a; --b3:#b39ae8; --b4:#e095a0; --b5:#79b3d6;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#15171a; --paper-2:#1c1f23; --ink:#eceae4; --ink-2:#b4b2aa; --ink-3:#85837c;
+  --rule:#2b2f34; --rule-2:#3a3f45;
+  --accent:#5fc0b2; --accent-2:#8ad6c9; --accent-soft:#16302d;
+  --amber:#e0a94a; --amber-soft:#2e2515;
+  --violet:#b39ae8; --violet-soft:#241e33;
+  --rose:#e095a0; --rose-soft:#2e1c20;
+  --b1:#5fc0b2; --b2:#e0a94a; --b3:#b39ae8; --b4:#e095a0; --b5:#79b3d6;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1.5rem}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:17px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- shell ---------- */
+.shell{max-width:1180px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:230px 1fr;gap:48px}
+@media(max-width:940px){.shell{grid-template-columns:1fr;gap:0}}
+
+aside{
+  position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+  padding:40px 0 60px;border-right:1px solid var(--rule);
+  font-size:13.5px;line-height:1.45;
+}
+@media(max-width:940px){aside{display:none}}
+aside .tocHead{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px}
+aside a{display:flex;gap:8px;align-items:baseline;justify-content:space-between;color:var(--ink-2);text-decoration:none;padding:5px 10px 5px 11px;border-left:2px solid transparent;margin-left:-1px}
+aside a:hover{color:var(--accent);background:var(--accent-soft)}
+aside a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+aside a .mins{flex:0 0 auto;color:var(--ink-3);font:500 11.5px var(--mono)}
+
+main{padding:40px 0 120px;min-width:0;max-width:760px}
+
+/* ---------- masthead ---------- */
+.mast{border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:8px}
+.kicker{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.mast h1{
+  font-family:var(--serif);font-weight:600;font-size:clamp(2.1rem,5.4vw,3.3rem);
+  line-height:1.04;letter-spacing:-.02em;margin:0 0 16px;
+}
+.mast .meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--ink-2)}
+.mast .meta b{color:var(--ink);font-weight:600}
+.pill{
+  display:inline-block;padding:3px 9px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent);
+  font:600 12px var(--sans);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);
+}
+
+/* ---------- prose ---------- */
+h2{
+  font-family:var(--serif);font-weight:600;font-size:1.72rem;line-height:1.15;
+  letter-spacing:-.015em;margin:3.1rem 0 .3rem;padding-top:1.5rem;
+  border-top:1px solid var(--rule);
+}
+h2:first-of-type{border-top:0}
+h2 .secn{
+  display:block;font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:10px;
+}
+h3{font-family:var(--sans);font-weight:650;font-size:1.13rem;letter-spacing:-.005em;margin:2.1rem 0 .4rem}
+h4{font-family:var(--sans);font-weight:650;font-size:1rem;margin:1.5rem 0 .3rem;color:var(--ink-2)}
+p{margin:.85em 0}
+main>p:first-of-type{font-size:1.04em}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+strong{font-weight:650}
+hr{border:0;border-top:1px solid var(--rule);margin:2.4rem 0}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--rule);display:block;margin:1.4rem 0;background:var(--paper-2)}
+code{font-family:var(--mono);font-size:.875em;background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;padding:.1em .35em}
+pre{
+  background:var(--paper-2);border:1px solid var(--rule);border-radius:10px;
+  padding:16px 18px;overflow-x:auto;margin:1.4rem 0;box-shadow:var(--shadow);
+  max-width:100%;
+}
+#content{min-width:0}
+main>*,#content>*{min-width:0}
+pre code{background:none;border:0;padding:0;font-size:13.2px;line-height:1.6}
+
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:14.6px;display:block;overflow-x:auto}
+th,td{text-align:left;padding:9px 13px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{
+  font:600 11.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);
+  border-bottom:1.5px solid var(--rule-2);white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:color-mix(in srgb,var(--accent) 4%,transparent)}
+td strong{color:var(--ink)}
+
+ul,ol{padding-left:1.3em;margin:.85em 0}
+li{margin:.3em 0}
+
+/* ---------- labels ---------- */
+.lbl{
+  margin:1.5rem 0;padding:13px 16px 13px 17px;border-radius:0 9px 9px 0;
+  border-left:3px solid var(--rule-2);background:var(--paper-2);font-size:15.5px;line-height:1.6;
+}
+.lbl .tag{
+  display:block;font:600 10.5px/1 var(--sans);letter-spacing:.13em;text-transform:uppercase;
+  margin-bottom:7px;
+}
+.lbl.instructor{border-left-color:var(--violet);background:var(--violet-soft)}
+.lbl.instructor .tag{color:var(--violet)}
+.lbl.ask{border-left-color:var(--accent);background:var(--accent-soft)}
+.lbl.ask .tag{color:var(--accent)}
+.lbl.important{border-left-color:var(--amber);background:var(--amber-soft)}
+.lbl.important .tag{color:var(--amber)}
+.lbl.doubt{border-left-color:var(--b5);background:color-mix(in srgb,var(--b5) 10%,transparent)}
+.lbl.doubt .tag{color:var(--b5)}
+.lbl.question{border-left-color:var(--rose);background:var(--rose-soft)}
+.lbl.question .tag{color:var(--rose)}
+.step{
+  display:flex;gap:13px;margin:.7rem 0;padding:11px 14px;background:var(--paper-2);
+  border:1px solid var(--rule);border-radius:9px;font-size:15.5px;
+}
+.step .n{
+  flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--paper-2);
+  display:grid;place-items:center;font:600 13px var(--mono);
+}
+:root[data-theme="dark"] .step .n,
+html:not([data-theme="light"]) .step .n{color:#0d1114}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .step .n{color:#fff}}
+.step .body{flex:1;min-width:0}
+
+/* ---------- quiz ---------- */
+.quiz{
+  margin:2.2rem 0;border:1px solid var(--rule-2);border-radius:13px;overflow:hidden;
+  background:var(--paper-2);box-shadow:var(--shadow);
+}
+.quiz .qhead{
+  display:flex;align-items:center;gap:10px;padding:13px 18px;
+  border-bottom:1px solid var(--rule);background:color-mix(in srgb,var(--accent) 7%,transparent);
+}
+.quiz .qnum{font:600 11px var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+.quiz .qbody{padding:16px 18px 18px}
+.quiz .qtext{font-weight:600;margin:0 0 14px;font-size:16.5px;line-height:1.5}
+.opt{
+  display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
+  padding:11px 14px;margin:7px 0;border:1px solid var(--rule);border-radius:9px;
+  background:var(--paper);color:var(--ink);font:400 15.5px/1.5 var(--sans);cursor:pointer;
+  transition:border-color .12s,background .12s;
+}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt:disabled{cursor:default}
+.opt .k{
+  flex:0 0 auto;width:23px;height:23px;border-radius:5px;border:1px solid var(--rule-2);
+  display:grid;place-items:center;font:600 12.5px var(--mono);color:var(--ink-2);background:var(--paper-2);
+}
+.opt.right{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right .k{background:var(--accent);border-color:var(--accent);color:var(--paper-2)}
+.opt.wrong{border-color:var(--rose);background:var(--rose-soft)}
+.opt.wrong .k{background:var(--rose);border-color:var(--rose);color:var(--paper-2)}
+.verdict{margin:14px 0 0;padding:13px 15px;border-radius:9px;font-size:15px;line-height:1.6;display:none}
+.verdict.show{display:block}
+.verdict .vt{font-weight:650;display:block;margin-bottom:5px}
+.verdict.ok{background:var(--accent-soft);border-left:3px solid var(--accent)}
+.verdict.no{background:var(--rose-soft);border-left:3px solid var(--rose)}
+
+/* ---------- visualizers ---------- */
+.viz{
+  margin:2.3rem 0;border:1px solid var(--rule-2);border-radius:13px;background:var(--paper-2);
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.viz .vhead{padding:14px 18px 12px;border-bottom:1px solid var(--rule)}
+.viz .vk{font:600 10.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--b2);margin-bottom:7px}
+.viz .vhead h4{margin:0;font-size:1.05rem;color:var(--ink);font-weight:650}
+.viz .vhead p{margin:5px 0 0;font-size:14px;color:var(--ink-2)}
+.viz .vbody{padding:17px 18px 20px}
+.ctl{display:grid;gap:14px;margin-bottom:17px}
+.ctl.two{grid-template-columns:1fr 1fr}
+.ctl.three{grid-template-columns:repeat(3,1fr)}
+@media(max-width:620px){.ctl.two,.ctl.three{grid-template-columns:1fr}}
+.ctl label{display:block;font:600 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.ctl label .v{float:right;text-transform:none;letter-spacing:0;font-family:var(--mono);color:var(--accent);font-size:12.5px}
+input[type=range]{width:100%;accent-color:var(--accent);height:22px}
+textarea,select,input[type=number]{
+  width:100%;font-family:var(--mono);font-size:13.5px;padding:9px 11px;
+  border:1px solid var(--rule-2);border-radius:8px;background:var(--paper);color:var(--ink);
+}
+textarea{resize:vertical;min-height:74px;line-height:1.55}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{
+  padding:6px 12px;border:1px solid var(--rule-2);border-radius:7px;background:var(--paper);
+  color:var(--ink-2);font:500 13px var(--sans);cursor:pointer;
+}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:var(--paper-2);font-weight:600}
+
+.toks{display:flex;flex-wrap:wrap;gap:3px;padding:13px;background:var(--paper);border:1px solid var(--rule);border-radius:9px;min-height:54px;align-content:flex-start}
+.tok{font-family:var(--mono);font-size:13px;padding:2px 5px;border-radius:4px;white-space:pre;border:1px solid transparent}
+.tok.c0{background:color-mix(in srgb,var(--b1) 17%,transparent);border-color:color-mix(in srgb,var(--b1) 35%,transparent)}
+.tok.c1{background:color-mix(in srgb,var(--b2) 17%,transparent);border-color:color-mix(in srgb,var(--b2) 35%,transparent)}
+.tok.c2{background:color-mix(in srgb,var(--b3) 17%,transparent);border-color:color-mix(in srgb,var(--b3) 35%,transparent)}
+.tok.c3{background:color-mix(in srgb,var(--b4) 17%,transparent);border-color:color-mix(in srgb,var(--b4) 35%,transparent)}
+.tok.c4{background:color-mix(in srgb,var(--b5) 17%,transparent);border-color:color-mix(in srgb,var(--b5) 35%,transparent)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:1px;margin-top:15px;background:var(--rule);border:1px solid var(--rule);border-radius:9px;overflow:hidden}
+.stat{background:var(--paper-2);padding:11px 13px}
+.stat .sl{font:600 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px}
+.stat .sv{font:600 1.22rem/1.15 var(--mono);color:var(--ink);letter-spacing:-.01em}
+.stat .sv.a{color:var(--accent)}
+.stat .sv.w{color:var(--amber)}
+.stat .sn{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+
+.bars{display:grid;gap:9px;margin-top:4px}
+.bar{display:grid;grid-template-columns:132px 1fr auto;gap:11px;align-items:center;font-size:13.5px}
+@media(max-width:560px){.bar{grid-template-columns:96px 1fr auto;gap:8px;font-size:12.5px}}
+.bar .bl{color:var(--ink-2);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .bt{height:17px;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:4px;overflow:hidden}
+.bar .bf{height:100%;border-radius:4px;transition:width .22s ease}
+.bar .bv{font-family:var(--mono);font-size:12.5px;color:var(--ink-2);min-width:52px;text-align:right}
+.bar.hi .bl{color:var(--ink);font-weight:650}
+
+.note{margin-top:15px;padding-top:13px;border-top:1px dashed var(--rule-2);font-size:13.5px;color:var(--ink-3);line-height:1.55}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12.5px;color:var(--ink-2)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+.theme{
+  position:fixed;right:16px;bottom:16px;z-index:50;
+  width:42px;height:42px;border-radius:50%;border:1px solid var(--rule-2);
+  background:var(--paper-2);color:var(--ink-2);cursor:pointer;box-shadow:var(--shadow);
+  font-size:17px;line-height:1;display:grid;place-items:center;
+}
+.theme:hover{color:var(--accent);border-color:var(--accent)}
+.endnote{margin-top:4rem;padding-top:1.3rem;border-top:2px solid var(--ink);font-size:13.5px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside><div class="tocHead">On this page</div><nav id="toc"></nav></aside>
+  <main>
+    <header class="mast">
+      <div class="kicker">AI and Agents &middot; Academy Advanced</div>
+      <h1>Multi-Agent Systems: A Manager and Its Specialists in Langflow</h1>
+      <div class="meta">
+        <span><b>Class 10</b> of 12</span>
+        <span class="pill">112 min + 8 min buffer</span>
+        <span>5 in-class quizzes</span>
+        <span>Build an Interview Desk in Langflow: one manager agent that chooses which specialist agents to call.</span>
+      </div>
+    </header>
+    <div id="content"><h2 id="agenda" data-label="Agenda">Agenda</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Section</th>
+<th>Minutes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>From one agent to a team, and why Langflow</td>
+<td>8</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Set up Langflow</td>
+<td>14</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Build the first specialist</td>
+<td>10</td>
+</tr>
+<tr>
+<td></td>
+<td>Quiz 1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Build the desk: a manager and three specialists</td>
+<td>20</td>
+</tr>
+<tr>
+<td></td>
+<td>Quiz 2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Break it on purpose, twice</td>
+<td>16</td>
+</tr>
+<tr>
+<td></td>
+<td>Quiz 3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Control the team: step limits and cost</td>
+<td>8</td>
+</tr>
+<tr>
+<td></td>
+<td>Quiz 4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Take it to production, and run it safely</td>
+<td>12</td>
+</tr>
+<tr>
+<td></td>
+<td>Quiz 5</td>
+<td>3</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Your turn and wrap-up</td>
+<td>9</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Total</strong></td>
+<td><strong>112</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="lbl instructor"><span class="tag">Note for Instructor</span>This class builds one thing: the Interview Desk. A manager agent receives a student's request and decides which specialists to call. The specialists are an interview coach, a company briefer that searches the web, and a resume reviewer. The manager is the part that was missing from earlier versions of this class. Nothing here is a fixed pipeline: ask for questions only and only the coach runs.</div>
+<div class="lbl instructor"><span class="tag">Note for Instructor</span>Two decisions were made on purpose. First, Relevance AI is gone. It is closed to new signups, so learners cannot follow along. Second, the whole class is in Langflow and not split across tools, because the module already has two classes in n8n. Expect the question "why Langflow and not n8n?". Section 1 answers it honestly, and the honest answer includes the fact that n8n can also nest agents. Do not oversell either tool.</div>
+<div class="lbl instructor"><span class="tag">Note for Instructor</span>Class 12's capstone is also an interview coach. That is a deliberate echo, not a clash: here learners build the brain of such a product, and in Class 12 they build the app around it. If you would rather keep them apart, swap the scenario before class. Only the three specialist prompts and the sample resume change. The lessons do not.</div>
+<div class="lbl instructor"><span class="tag">Note for Instructor</span>What was checked and what was not. The Interview Desk was built and run on 17 November 2026 on a real Langflow 1.13.2 install, with a stand-in model that returns scripted tool calls. That confirmed: an agent component can be switched into a tool and plugged into a manager's Tools port; the manager calls only the specialists a request needs; a specialist sees only the text the manager sends it, never the chat; with default settings the specialists get the same generic tool description and names that differ only by an ID; Max Iterations stops a run with the text "Model call limits exceeded"; the flow runs through the run API and through the OpenAI-style responses API; the exported flow imports cleanly. It did not confirm: how the live model behaves through Groq, the live results of the Web Search component from a learner's network, the exact wording of buttons in the Langflow editor, the Langflow Desktop app, which was not tested, or the Docker route, which was not tested. The failures in Section 5 are built around facts about the product, not around a model failing on cue, and each has a check that works even if the model behaves well. Do one full dry run the day before with a real Groq key. It takes about 30 minutes.</div>
+<div class="lbl instructor"><span class="tag">Note for Instructor</span>Pre-class homework, posted two days ahead. One: install Langflow, using Section 2 as the guide, and check it opens in the browser. Most of the class time is lost to installs, so this matters. Two: keep the Groq key from Class 1. Three: use Python 3.10 to 3.13 on Mac or Linux, or 3.10 to 3.12 on Windows. A learner who cannot install can use the rescue flow described below, but still needs Langflow running somewhere. Offer them a pair seat.</div>
+<div class="lbl instructor"><span class="tag">Note for Instructor</span>Dry-run checklist, 30 minutes. One, start Langflow from a clean install and log in. Two, add the Groq key as an OpenAI Compatible provider and confirm the model list loads. Three, build Sections 3 and 4 from the script without the rescue flow. Four, run the three sample requests in Section 4. Five, do both failures in Section 5 and note whether your model fails on cue. If it does not, the checks in the script still work, so keep going. Six, run the curl command from Section 7. Seven, read the fast-changing facts at the end of this script and fix anything that has moved.</div>
+<p>Dataset link — One workflow file, shared in the class channel before class. It is the rescue copy for anyone who falls behind.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>interview_desk.json</td>
+<td>The finished Interview Desk: manager, three specialists, tool descriptions written, step limit set. It contains no keys. After importing it, pick the model again in each agent.</td>
+</tr>
+</tbody>
+</table>
+<div class="lbl instructor"><span class="tag">Note for Instructor</span>Groq's free plan limits requests and tokens per minute. One manager request makes a manager call, then a call for each specialist it uses, then a final manager call. A full request is five or more model calls, so a room of learners can hit the limit together. If someone sees a rate-limit error, ask them to wait a minute. It is not a bug in their flow.</div>
+<h2 id="section-1" data-label="From one agent to a team, and why Langflow" data-mins="8"><span class="secn">Section 1 &middot; 8 min</span>From one agent to a team, and why Langflow</h2>
+<p>In Class 8 you built one agent with tools. It worked. Now imagine you keep adding jobs to it. Write interview questions. Research a company. Review a resume. Plan a study week.</p>
+<p>The prompt grows. The tool list grows. The agent starts mixing jobs, and a mistake in one job leaks into another.</p>
+<p>The fix is the same one a company uses. Split the work. Give each job to a specialist with a short prompt and only the tools it needs. Then add one more agent whose only job is to decide who to call. That is the manager.</p>
+<p>There are three common shapes.</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Who decides the order</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pipeline</td>
+<td>You, in advance. Every step always runs.</td>
+<td>Work where every step is always needed</td>
+</tr>
+<tr>
+<td>Manager and specialists</td>
+<td>The manager, at run time, per request</td>
+<td>Work where different requests need different help</td>
+</tr>
+<tr>
+<td>Peers that talk to each other</td>
+<td>Nobody. They negotiate.</td>
+<td>Research problems. Hard to control and hard to test.</td>
+</tr>
+</tbody>
+</table>
+<p>Today is the middle row. It is the shape most real products use, because you can still test each specialist alone.</p>
+<p>Use the visualizer below. Pick a request and compare a pipeline with a manager.</p>
+<div class="lbl ask"><span class="tag">Ask Learners</span>In the pipeline, what happens when a student asks only for interview questions?</div>
+<p>All three specialists still run. You pay for work nobody asked for, and the resume reviewer has no resume to review. A manager skips what the request does not need.</p>
+<p>Now the question some of you are already asking. We just spent two classes in n8n. Why a new tool?</p>
+<p>Here is the honest answer. n8n can do this too. Its AI Agent Tool node lets one agent call another. So this is not a question of which tool is able. It is a question of what each tool is built around.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>n8n</th>
+<th>Langflow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Built around</td>
+<td>Connecting apps, triggers and schedules</td>
+<td>The AI flow itself: agents, models, prompts, retrieval</td>
+</tr>
+<tr>
+<td>Best at</td>
+<td>Run something when an email, form or timer fires</td>
+<td>Build, test and tune an agent, then serve it as an API</td>
+</tr>
+<tr>
+<td>Testing an agent</td>
+<td>Run the workflow</td>
+<td>A built-in chat panel, with each component's output visible</td>
+</tr>
+<tr>
+<td>Handing the result to an app</td>
+<td>Webhook or app node</td>
+<td>Every flow gets an API endpoint, and can be exposed as a tool for other AI apps</td>
+</tr>
+</tbody>
+</table>
+<p>The two combine well. n8n can call a Langflow flow with a plain HTTP request. Use n8n for the plumbing around the world. Use Langflow when the agent is the product.</p>
+<p>Use the visualizer below. Pick a job and see which tool fits.</p>
+<div class="lbl important"><span class="tag">Important</span>Langflow also has a price. It is a Python server with a web editor, so you run it, update it and protect it. Section 7 covers that, because two serious security flaws were found in Langflow and attackers used them.</div>
+<h2 id="section-2" data-label="Set up Langflow" data-mins="14"><span class="secn">Section 2 &middot; 14 min</span>Set up Langflow</h2>
+<p>Langflow is open source and free. You run it on your own machine, and it opens in your browser.</p>
+<div class="lbl important"><span class="tag">Note</span>Langflow's current version is 1.13.x. It changes often, so screens and button names may differ slightly from this script. The ideas do not change.</div>
+<p>Step 1 - Check your Python version. It must be 3.10 to 3.13 on Mac or Linux, and 3.10 to 3.12 on Windows.</p>
+<pre><code>python --version
+</code></pre>
+<p>Step 2 - Create a clean environment and install Langflow. We use uv, a fast Python installer. If you do not have it, <code>pip install uv</code> gets it.</p>
+<pre><code>uv venv --python 3.12 langflow-env
+source langflow-env/bin/activate
+uv pip install langflow
+</code></pre>
+<p>On Windows, activate with <code>langflow-env\Scripts\activate</code> instead.</p>
+<p>Step 3 - Set a login. A pip install of Langflow will not start unless you do. Choose your own password.</p>
+<pre><code>export LANGFLOW_SUPERUSER=classadmin
+export LANGFLOW_SUPERUSER_PASSWORD='choose-a-password'
+</code></pre>
+<p>In Windows PowerShell, use <code>$env:LANGFLOW_SUPERUSER="classadmin"</code> and <code>$env:LANGFLOW_SUPERUSER_PASSWORD="choose-a-password"</code>.</p>
+<p>Step 4 - Start it.</p>
+<pre><code>langflow run
+</code></pre>
+<p>Step 5 - Open <code>http://127.0.0.1:7860</code> in your browser and log in with the name and password from Step 3.</p>
+<div class="lbl important"><span class="tag">Important</span>Do not skip the login, and do not change the host to make Langflow reachable from other machines. Langflow can run code, so anyone who reaches an open one can run code on your computer. Section 7 explains the two real attacks.</div>
+<div class="lbl doubt"><span class="tag">Doubt by Learner</span>"I use Docker. Can I run it that way?"</div>
+<p>Yes. The Langflow docs give a one-line Docker command that publishes port 7860 from the image <code>langflowai/langflow</code>. We did not test the Docker route, and it needs the same care about login and exposure. The pip route above is the one tested for this class.</p>
+<h3>Add your model</h3>
+<p>Langflow has built-in providers, but Groq is not one of them in the standard install. Groq speaks the same language as OpenAI, so we use the OpenAI Compatible provider and point it at Groq.</p>
+<p>Step 6 - Open Settings, then Model Providers, and choose OpenAI Compatible.</p>
+<p>Step 7 - Set the Base URL to this, and paste your Groq key from Class 1 as the API key.</p>
+<pre><code>https://api.groq.com/openai/v1
+</code></pre>
+<p>Step 8 - Save. Langflow asks the endpoint which models it offers and lists them. Find <code>openai/gpt-oss-120b</code>, the same model as in Classes 7 and 8.</p>
+<div class="lbl ask"><span class="tag">Ask Learners</span>Why can one provider entry work for Groq, and for OpenAI, and for a model on your own laptop?</div>
+<p>Because they all expose the same request format. Swapping the base URL swaps the company. This is why we keep the model name and the URL out of the logic of the flow.</p>
+<div class="lbl instructor"><span class="tag">Note for Instructor</span>If the model list does not load, the usual causes are a key with a stray space, or a network that blocks the Groq address. Test it with the key in a browser-free way: a learner can run <code>curl https://api.groq.com/openai/v1/models -H "Authorization: Bearer $GROQ_API_KEY"</code> and see a list. If that works, the key is fine and the problem is in Langflow's provider screen.</div>
+<h2 id="section-3" data-label="Build the first specialist" data-mins="10"><span class="secn">Section 3 &middot; 10 min</span>Build the first specialist</h2>
+<p>We start with one agent and no manager. It is the Interview Coach. It writes mock interview questions for a role.</p>
+<p>Step 1 - From the Langflow home screen, create a new flow and choose the Simple Agent template. It gives you Chat Input, an Agent, Chat Output, and a few tools already connected to the agent.</p>
+<p>Step 2 - Delete the tools connected to the agent. Select each and press Delete. The coach needs no tools. Keep the Web Search component, though. Move it off to one side. We will use it in Section 4.</p>
+<p>Step 3 - In the Agent component, set the Language Model to OpenAI Compatible and pick <code>openai/gpt-oss-120b</code>.</p>
+<p>Step 4 - Paste this into Agent Instructions.</p>
+<pre><code>You are an interview coach. You will receive a role and sometimes a company.
+Write 5 mock interview questions: 3 technical, 1 behavioural, and 1 about the company if one is given.
+After each question, add one line on what a strong answer shows.
+Do not research the company. Use only what you were given.
+</code></pre>
+<p>Step 5 - Rename the component to Interview Coach. Open the Playground and send this.</p>
+<pre><code>Role: Backend Engineer. Company: Razorpay.
+</code></pre>
+<div class="lbl ask"><span class="tag">Ask Learners</span>The company question needs facts about Razorpay. Where did the coach get them?</div>
+<p>It did not research anything, because we told it not to and gave it no tool. Whatever it says about the company comes from the model's memory. That is the reason for a second specialist.</p>
+<div class="lbl important"><span class="tag">Important</span>The last line of the instructions matters. "Use only what you were given" and "Do not research the company" keep this specialist inside its job. A specialist with a narrow job is easy to test alone, and that is the whole advantage of splitting.</div>
+<div class="lbl doubt"><span class="tag">Doubt by Learner</span>"Why not just add a Web Search tool to this one agent?"</div>
+<p>You could, and for one more job you probably should. The split pays off when jobs differ in tools and in prompts, and when you want to call only some of them. Each specialist stays short, and each one fails in its own place, where you can find it.</p>
+<section class="quiz" data-ans="C" data-exp="Splitting keeps each prompt short and each tool list small, and you can run one specialist by itself to find a fault. It does not always reduce cost, because a manager adds calls. A manager still needs a prompt, and an agent can hold many tools, so there is no one-tool rule."><div class="qhead"><span class="qnum">In-class quiz 1</span></div><div class="qbody"><p class="qtext">A single agent has a very long prompt covering interview questions, company research and resume review, plus six tools. Which is the strongest reason to split it into specialists?</p><div class="opts"><button class="opt" data-k="A"><span class="k">A</span><span>Specialists make each model call cheaper, so the total cost always drops</span></button><button class="opt" data-k="B"><span class="k">B</span><span>A manager lets the system run without any prompt at all</span></button><button class="opt" data-k="C"><span class="k">C</span><span>Each job gets a short prompt, its own tools and its own test</span></button><button class="opt" data-k="D"><span class="k">D</span><span>Langflow only allows one tool per agent, so splitting is required</span></button></div><div class="verdict"><span class="vt"></span> <span class="vx"></span></div></div></section>
+<h2 id="section-4" data-label="Build the desk: a manager and three specialists" data-mins="20"><span class="secn">Section 4 &middot; 20 min</span>Build the desk: a manager and three specialists</h2>
+<p>Now the team. We make the Interview Coach callable by a new agent, add two more specialists, and add the manager.</p>
+<p>Use the visualizer below. Click each part of the desk and see what it can see.</p>
+<h3>Make a specialist callable</h3>
+<p>In Langflow, any agent can be handed to another agent as a tool. Every component has a Tool Mode switch. Turn it on and the component's output changes from a message into a Toolset, which a manager can use.</p>
+<p>Step 1 - Add a second Agent component from the sidebar. This is the manager. Rename it Desk Manager. Set its Language Model the same way as before.</p>
+<p>Step 2 - Paste this into the manager's Agent Instructions.</p>
+<pre><code>You run an interview preparation desk for a student. You do not do the specialist work yourself. You decide which specialists to call, give each one everything it needs, and combine their results.
+
+Your specialists:
+- interview_coach: writes mock interview questions for a role.
+- company_briefer: researches what a company does, using web search.
+- resume_reviewer: reviews resume text against a role.
+
+Rules:
+1. Call only the specialists the request needs. A request for questions only needs the coach.
+2. Specialists cannot see this chat. In every call, include the role, the company, and any resume text word for word.
+3. When the results come back, write one short plan: questions, company notes, resume fixes, in that order. Leave out any part that was not asked for.
+4. If a specialist says it has no data, say so. Never fill the gap yourself.
+</code></pre>
+<p>Step 3 - Rewire the ends. Chat Input should go into the Desk Manager's input. The Desk Manager's response should go into Chat Output. The Interview Coach is no longer connected to Chat Output, so remove that link.</p>
+<p>Step 4 - Select the Interview Coach and switch on Tool Mode in its header. Its output becomes a Toolset. Drag from the Toolset to the Tools port on the Desk Manager.</p>
+<p>Step 5 - Click Edit Tool Actions on the Interview Coach. You will see two actions that return the agent's answer, one as a message and one as JSON. Switch off the JSON one. Leaving both would show the manager two tools for the same specialist.</p>
+<div class="lbl important"><span class="tag">Important</span>Do not edit the tool names or descriptions yet. We leave the defaults on purpose. In Section 5 you will see why that is a problem.</div>
+<h3>Add the other two specialists</h3>
+<p>Step 6 - Select the Interview Coach, copy it and paste it twice. Rename the copies Company Briefer and Resume Reviewer. Copying should keep the model settings, but check. For each one, check the tool actions again and switch off the JSON action.</p>
+<p>Step 7 - Replace the Company Briefer's instructions with this.</p>
+<pre><code>You are a company researcher. Use the web search tool to find what the company does, its main products, and one recent news item.
+Reply with 4 short bullet points. End each bullet with the source URL.
+If the search returns nothing useful, reply exactly: NO DATA FOUND.
+Never use a fact that did not come from the search results.
+</code></pre>
+<p>Step 8 - Check that the Web Search component is in Tool Mode, and connect its tool output to the Tools port of the Company Briefer, not the manager. This is a tool inside a tool: the briefer owns the search, and the manager never touches it.</p>
+<p>Step 9 - Replace the Resume Reviewer's instructions with this.</p>
+<pre><code>You are a resume reviewer. You will receive resume text and a target role.
+Give exactly 3 fixes. For each, say what to change and why it matters for the role.
+Use only what is in the resume text.
+If no resume text is included in your task, reply exactly: NO RESUME RECEIVED.
+</code></pre>
+<p>Step 10 - Check that Tool Mode is on for the Company Briefer and the Resume Reviewer, and connect both Toolsets to the Desk Manager's Tools port. You now have three tools on the manager.</p>
+<div class="lbl important"><span class="tag">Disclaimer</span>The Web Search component here uses a free search service with no key. It can be slow, rate-limited or blocked on some networks. If the Company Briefer comes back with NO DATA FOUND, that is the design working. Section 5 uses it.</div>
+<h3>Run the desk</h3>
+<p>Step 11 - Open the Playground and send each of these, one at a time. After each, expand the tool calls shown with the reply and note which specialists ran.</p>
+<pre><code>Backend Engineer at Razorpay: give me interview questions only.
+</code></pre>
+<pre><code>What does Razorpay do?
+</code></pre>
+<pre><code>Backend Engineer at Razorpay: questions, company notes, and review my resume.
+
+Aarav Mehta, Bengaluru
+Education: B.Tech Computer Science, 2025, 7.9 CGPA
+Experience: Software Intern at a logistics startup, 6 months. Worked on backend tasks. Helped the team with APIs and bug fixes.
+Projects: Library app (Java, Spring). Chat app (Node).
+Skills: Java, Python, SQL, Git, Spring, Node, MongoDB
+</code></pre>
+<div class="lbl ask"><span class="tag">Ask Learners</span>Which specialists did the first request call, and which did the third?</div>
+<p>The first should call the coach alone. The third should call all three. Nobody drew those paths. The manager chose them from the request. This is the difference from the pipeline in Section 1.</p>
+<div class="lbl doubt"><span class="tag">Doubt by Learner</span>"Why does the briefer have a search tool but the manager does not?"</div>
+<p>Because the manager's job is to decide and combine, not to research. If the manager also had search, it could skip the briefer and the specialist would be pointless. Tools belong with the job that needs them.</p>
+<div class="lbl instructor"><span class="tag">Note for Instructor</span>If a learner's flow runs but the tool-call list is not obvious in the Playground, the same information is available from the API. Section 7 shows a call that lists every tool call and the exact text sent. Show it once if the Playground view confuses people.</div>
+<section class="quiz" data-ans="D" data-exp="A manager is a model with tools. It sees each specialist as a tool with a name and a description, and it chooses from those words. Connection order does not control it, and Langflow does not route by keyword rules. Prompt length is not shown to the manager at all."><div class="qhead"><span class="qnum">In-class quiz 2</span></div><div class="qbody"><p class="qtext">In this design, how does the manager decide which specialist to call for a given request?</p><div class="opts"><button class="opt" data-k="A"><span class="k">A</span><span>The order the specialists were connected on the canvas, first connected is called first</span></button><button class="opt" data-k="B"><span class="k">B</span><span>A fixed rule in Langflow that matches keywords in the request</span></button><button class="opt" data-k="C"><span class="k">C</span><span>The specialist with the longest system prompt is always called first</span></button><button class="opt" data-k="D"><span class="k">D</span><span>The model reads each tool&#x27;s name and description and chooses at run time</span></button></div><div class="verdict"><span class="vt"></span> <span class="vx"></span></div></div></section>
+<h2 id="section-5" data-label="Break it on purpose, twice" data-mins="16"><span class="secn">Section 5 &middot; 16 min</span>Break it on purpose, twice</h2>
+<p>The desk works on the happy path. Now we find two places where a team of agents breaks in a way a single agent never does. Each break has a check that works even if your model happens to behave.</p>
+<h3>Break 1: the manager cannot tell its specialists apart</h3>
+<p>Step 1 - Send this, and then expand the tool calls.</p>
+<pre><code>Backend Engineer at Razorpay: give me interview questions only.
+</code></pre>
+<p>Step 2 - Read the names of the tools that were called. They look like <code>Call_Agent_message_response_</code> followed by a short ID. Which specialist is that?</p>
+<p>Step 3 - On each specialist, open Edit Tool Actions and read the tool description. All three say the same thing: define the agent's instructions, then enter a task to complete using tools.</p>
+<div class="lbl ask"><span class="tag">Ask Learners</span>If you were the manager reading three tools with the same description and names that differ only by an ID, what would you do?</div>
+<p>Guess. That is the failure, and it is true whether or not your run happened to pick the right tool. The manager's instructions name <code>interview_coach</code>, but no tool is called that. The model has nothing connecting the words in its instructions to the tools in front of it.</p>
+<div class="lbl important"><span class="tag">Important</span>The names and descriptions are the manager's only manual. This is the most common multi-agent mistake, and it comes from a default, not from the model.</div>
+<p>Step 4 - The fix. For each specialist, open Edit Tool Actions. Change the tool name and the description of the message action to these.</p>
+<table>
+<thead>
+<tr>
+<th>Specialist</th>
+<th>Tool name</th>
+<th>Tool description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Interview Coach</td>
+<td><code>interview_coach</code></td>
+<td>Writes 5 mock interview questions for a role. Input: the role and, if known, the company.</td>
+</tr>
+<tr>
+<td>Company Briefer</td>
+<td><code>company_briefer</code></td>
+<td>Researches what a company does, using web search. Input: the company name.</td>
+</tr>
+<tr>
+<td>Resume Reviewer</td>
+<td><code>resume_reviewer</code></td>
+<td>Gives 3 fixes for a resume against a role. Input: the target role and the full resume text.</td>
+</tr>
+</tbody>
+</table>
+<p>Step 5 - Run the questions-only request again and expand the tool calls. The names now read <code>interview_coach</code>, <code>company_briefer</code>, <code>resume_reviewer</code>.</p>
+<p>Use the visualizer below. Change the tool descriptions and the manager rule, then watch what each specialist receives.</p>
+<h3>Break 2: the specialist cannot see the chat</h3>
+<p>Step 6 - Weaken the manager on purpose. Replace its Agent Instructions with one line.</p>
+<pre><code>You are an interview desk manager. Use your tools to help the student.
+</code></pre>
+<p>Step 7 - Send two messages in the same chat. First this one.</p>
+<pre><code>Here is my resume. Remember it, I will ask about it next.
+
+Aarav Mehta, Bengaluru
+Education: B.Tech Computer Science, 2025, 7.9 CGPA
+Experience: Software Intern at a logistics startup, 6 months. Worked on backend tasks. Helped the team with APIs and bug fixes.
+Projects: Library app (Java, Spring). Chat app (Node).
+Skills: Java, Python, SQL, Git, Spring, Node, MongoDB
+</code></pre>
+<p>Step 8 - Then send this one.</p>
+<pre><code>Now review it for a Backend Engineer role.
+</code></pre>
+<p>Step 9 - Expand the Resume Reviewer call and read the text the manager sent it. Does it contain the resume?</p>
+<p>The manager remembers the first message. The specialist does not. A specialist sees only the text the manager puts into its tool call, and nothing from the chat. If the resume is not in that text, the specialist never had it.</p>
+<div class="lbl ask"><span class="tag">Ask Learners</span>The Resume Reviewer was told to reply NO RESUME RECEIVED when it has no resume. Why is that line in its prompt?</div>
+<p>So the failure is loud. Without it, a reviewer with no resume might invent one and review that, and nobody would notice. A specialist should refuse in plain words when its input is missing.</p>
+<p>Step 10 - The fix. Put the full manager instructions from Section 4 back, including rule 2. Send the same two messages again in a new chat and read the reviewer's call again.</p>
+<div class="lbl instructor"><span class="tag">Note for Instructor</span>Both breaks come from how Langflow builds agent tools, so the checks in Steps 2, 3 and 9 work every time. What the model does afterwards is not guaranteed. A strong model may guess the right specialist, or may paste the resume on its own. If so, say it plainly: it got lucky, and the evidence in Steps 3 and 9 is the same. If a learner's weakened manager already passes the resume, have them repeat Step 7 with a longer resume and a different second request. Do not tell the class the model will always fail.</div>
+<div class="lbl doubt"><span class="tag">Doubt by Learner (Optional)</span>"Can I give the specialists the chat history so it just works?"</div>
+<p>An agent has a setting for how many chat messages it reads. It can help, but it grows the prompt and the cost of every specialist call, and a specialist that reads the whole chat can drift out of its job. Passing exactly what is needed in the call is cheaper and easier to check.</p>
+<section class="quiz" data-ans="A" data-exp="Context does not flow to a specialist on its own. The manager must put what the specialist needs into the call. Model size, message deletion and length limits are not the cause here: the text was never sent."><div class="qhead"><span class="qnum">In-class quiz 3</span></div><div class="qbody"><p class="qtext">A manager says &quot;review the resume&quot; to the Resume Reviewer but does not include the resume text, and the reviewer replies NO RESUME RECEIVED. What is the cause?</p><div class="opts"><button class="opt" data-k="A"><span class="k">A</span><span>A specialist sees only the text in its tool input, not the chat</span></button><button class="opt" data-k="B"><span class="k">B</span><span>The Resume Reviewer&#x27;s model is too small to read resumes reliably</span></button><button class="opt" data-k="C"><span class="k">C</span><span>Langflow deletes chat messages after each tool call</span></button><button class="opt" data-k="D"><span class="k">D</span><span>The resume was too long, so Langflow silently removed it from the call</span></button></div><div class="verdict"><span class="vt"></span> <span class="vx"></span></div></div></section>
+<h2 id="section-6" data-label="Control the team: step limits and cost" data-mins="8"><span class="secn">Section 6 &middot; 8 min</span>Control the team: step limits and cost</h2>
+<p>A team of agents can run longer than you meant, and it costs more than one agent. Both need a limit that does not depend on the model behaving.</p>
+<p>Step 1 - Open the Desk Manager's controls and find Max Iterations. It is an advanced field, and its default is 15. It caps how many model calls one run may make.</p>
+<p>Step 2 - Set it to 1. Send a request that needs a specialist.</p>
+<pre><code>Backend Engineer at Razorpay: give me interview questions only.
+</code></pre>
+<p>Step 3 - Read the reply. A run that uses any tool needs at least two model calls: one to choose the tool and one to write the answer. With a limit of 1, you will see the text "Model call limits exceeded: run limit (1/1)".</p>
+<p>Step 4 - Set Max Iterations to 6. A request that uses all three specialists one after another needs four manager calls, so 6 leaves room and still stops a runaway.</p>
+<div class="lbl ask"><span class="tag">Ask Learners</span>Why is this limit better than a line in the prompt saying "never call more than three specialists"?</div>
+<p>A prompt line is a request, and a model can ignore it. Max Iterations is enforced by the component around the model, so it holds whatever the model decides.</p>
+<p>Now the cost. Every specialist is itself an agent with its own model calls and its own limit. The manager's limit does not cap them. The calls multiply.</p>
+<p>Use the visualizer below. Set how many specialists are called and see the model calls add up.</p>
+<div class="lbl important"><span class="tag">Important</span>Count calls before you ship. A request that calls all three specialists can be around ten model calls, and each specialist call carries its own instructions as well. On the Groq free plan, that is why a room full of learners hits the per-minute limit.</div>
+<div class="lbl important"><span class="tag">Disclaimer</span>Tokens and prices change often. Check your provider's current limits and pricing before you size anything. Groq's free plan is for learning, not for a product.</div>
+<div class="lbl doubt"><span class="tag">Doubt by Learner</span>"Should I set the same limit on the specialists?"</div>
+<p>Yes, but choose it by job. The Interview Coach needs one call because it has no tools. The Company Briefer needs a few, because it searches and then writes. Give each specialist a limit that fits its job, and the worst case stays small.</p>
+<section class="quiz" data-ans="B" data-exp="A guard that lives in the platform does not depend on the model&#x27;s behaviour. A prompt instruction is only a request. Max Iterations does not speed up calls, share chat history, or pick specialists."><div class="qhead"><span class="qnum">In-class quiz 4</span></div><div class="qbody"><p class="qtext">What is the main advantage of Max Iterations over a prompt line telling the manager to stop after a few calls?</p><div class="opts"><button class="opt" data-k="A"><span class="k">A</span><span>It makes every model call faster, so long runs finish within the time you expect</span></button><button class="opt" data-k="B"><span class="k">B</span><span>It sits outside the model, so it holds even if the model ignores the prompt</span></button><button class="opt" data-k="C"><span class="k">C</span><span>It lets specialists see the manager&#x27;s chat history for better context</span></button><button class="opt" data-k="D"><span class="k">D</span><span>It chooses which specialist should be called next based on the request</span></button></div><div class="verdict"><span class="vt"></span> <span class="vx"></span></div></div></section>
+<h2 id="section-7" data-label="Take it to production, and run it safely" data-mins="12"><span class="secn">Section 7 &middot; 12 min</span>Take it to production, and run it safely</h2>
+<p>A flow that works in your Playground is a prototype. A product needs a way for an app to call it. Langflow gives every flow one.</p>
+<h3>Call the flow from an app</h3>
+<p>Step 1 - Create an API key. In Settings, find Langflow API Keys and create one. Copy it now, and store it as an environment variable, not in your code.</p>
+<pre><code>export LANGFLOW_API_KEY='paste-your-key'
+</code></pre>
+<p>Step 2 - Find your flow's ID. It is in the address bar when the flow is open. The Share menu also has an API access option that gives ready-made code in several languages.</p>
+<p>Step 3 - Call the run endpoint.</p>
+<pre><code>curl -X POST &quot;http://127.0.0.1:7860/api/v1/run/YOUR_FLOW_ID?stream=false&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;x-api-key: $LANGFLOW_API_KEY&quot; \
+  -d '{&quot;input_value&quot;:&quot;Backend Engineer at Razorpay: questions and company notes&quot;,&quot;input_type&quot;:&quot;chat&quot;,&quot;output_type&quot;:&quot;chat&quot;,&quot;session_id&quot;:&quot;student-1&quot;}'
+</code></pre>
+<p>The answer text is at this path in the response. The <code>session_id</code> keeps one student's conversation together.</p>
+<pre><code>outputs[0].outputs[0].results.message.text
+</code></pre>
+<p>Step 4 - The same call from Python, as your app server would make it.</p>
+<pre><code class="language-python">import os, requests
+
+r = requests.post(
+    f&quot;http://127.0.0.1:7860/api/v1/run/{os.environ['FLOW_ID']}?stream=false&quot;,
+    headers={&quot;x-api-key&quot;: os.environ[&quot;LANGFLOW_API_KEY&quot;]},
+    json={
+        &quot;input_value&quot;: &quot;Backend Engineer at Razorpay: questions and company notes&quot;,
+        &quot;input_type&quot;: &quot;chat&quot;,
+        &quot;output_type&quot;: &quot;chat&quot;,
+        &quot;session_id&quot;: &quot;student-1&quot;,
+    },
+    timeout=120,
+)
+print(r.json()[&quot;outputs&quot;][0][&quot;outputs&quot;][0][&quot;results&quot;][&quot;message&quot;][&quot;text&quot;])
+</code></pre>
+<h3>See exactly what the manager did</h3>
+<p>Step 5 - Langflow also offers an OpenAI-style endpoint. Use it to see every tool call.</p>
+<pre><code>curl -X POST &quot;http://127.0.0.1:7860/api/v1/responses&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;x-api-key: $LANGFLOW_API_KEY&quot; \
+  -d '{&quot;model&quot;:&quot;YOUR_FLOW_ID&quot;,&quot;input&quot;:&quot;Backend Engineer at Razorpay: questions and company notes&quot;,&quot;stream&quot;:false}'
+</code></pre>
+<p>Step 6 - In the response, look at the <code>output</code> list. Each entry of type <code>function_call</code> is one tool call, with the tool's name and the exact text the manager sent as <code>arguments</code>. The final entry is the written answer. This is the audit trail for Break 2.</p>
+<div class="lbl doubt"><span class="tag">Doubt by Learner</span>"Can another AI app use my desk as a tool?"</div>
+<p>Yes. Langflow can expose a project's flows through MCP, the tool-sharing standard from Class 9. We do not build it today. The docs describe it, and the security rules below apply to it equally.</p>
+<h3>Run it safely</h3>
+<p>Langflow is a web server that can run code. In 2025 and 2026 attackers used two flaws in it to run their own code on servers, with no login needed. Both are in the US government's list of vulnerabilities known to be exploited.</p>
+<table>
+<thead>
+<tr>
+<th>Flaw</th>
+<th>Where</th>
+<th>Fixed in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CVE-2025-3248</td>
+<td>An endpoint that validated code</td>
+<td>1.3.0</td>
+</tr>
+<tr>
+<td>CVE-2026-33017</td>
+<td>An endpoint that built public flows</td>
+<td>1.9.0</td>
+</tr>
+</tbody>
+</table>
+<p>Use the visualizer below. Switch settings on and off and watch the risk change.</p>
+<div class="lbl important"><span class="tag">Important</span>Five habits cover most of it. Keep the login on. Call flows with API keys. Keep Langflow updated. Never put the editor on the public internet. Never put real keys inside an exported flow.</div>
+<div class="lbl ask"><span class="tag">Ask Learners</span>Your app is public, and it calls Langflow. Does Langflow have to be public too?</div>
+<p>No. Your app server calls Langflow over a private address, with the API key. Only your app is on the internet. Langflow stays behind it.</p>
+<div class="lbl instructor"><span class="tag">Note for Instructor</span>Do not make this a scare talk. The point is practical: a flow builder is a code runner, so it gets the same care as any server. This is also a good reply to "can I host Langflow for my startup?". Yes, but with the habits above, a current version, and someone responsible for updating it.</div>
+<section class="quiz" data-ans="D" data-exp="The server holds the key, and the editor is not reachable from outside, so an attacker has nothing to hit. A key in browser code is visible to every visitor. Auto login on an open server gives control to anyone, and old versions carry the known flaws."><div class="qhead"><span class="qnum">In-class quiz 5</span></div><div class="qbody"><p class="qtext">Your web app needs to use the Interview Desk in production. Which setup is the safest?</p><div class="opts"><button class="opt" data-k="A"><span class="k">A</span><span>Open Langflow to the internet with auto login on, so the web page can call it directly</span></button><button class="opt" data-k="B"><span class="k">B</span><span>Put one shared API key in the page&#x27;s JavaScript so any visitor can call the flow</span></button><button class="opt" data-k="C"><span class="k">C</span><span>Leave Langflow on an old version because the flow already works</span></button><button class="opt" data-k="D"><span class="k">D</span><span>Keep the editor private, call the flow from your server with a key, and stay updated</span></button></div><div class="verdict"><span class="vt"></span> <span class="vx"></span></div></div></section>
+<h2 id="section-8" data-label="Your turn and wrap-up" data-mins="9"><span class="secn">Section 8 &middot; 9 min</span>Your turn and wrap-up</h2>
+<p>Your turn. Add a fourth specialist to your desk and prove the manager uses it only when it should.</p>
+<p>Step 1 - Copy the Interview Coach. Rename it Study Planner.</p>
+<p>Step 2 - Replace its instructions with this.</p>
+<pre><code>You are a study planner. You will receive a role and a number of days.
+Write a day-by-day plan with one topic and one practice task per day.
+Use only what you were given. If the number of days is missing, reply exactly: NO DAYS GIVEN.
+</code></pre>
+<p>Step 3 - Switch on Tool Mode, switch off the JSON action, and edit the message action. Name it <code>study_planner</code>. Write your own description, in the style of the table in Section 5.</p>
+<p>Step 4 - Connect it to the Desk Manager's Tools. Add a line for it to the manager's list of specialists.</p>
+<p>Step 5 - Test two requests. One should call the new specialist.</p>
+<pre><code>I have 7 days before a Backend Engineer interview. Plan my week.
+</code></pre>
+<p>The other should not.</p>
+<pre><code>Backend Engineer at Razorpay: give me interview questions only.
+</code></pre>
+<p>Step 6 - Expand the tool calls for both. Success means the Study Planner appears in the first and is absent from the second.</p>
+<p>Step 7 - Export your flow from the flow menu, and keep the file. The export contains your flow but not your key. Check by searching the file for your key before you share it.</p>
+<div class="lbl ask"><span class="tag">Ask Learners</span>What decided whether your new specialist was called: its name, its description, or its prompt?</div>
+<p>The name and the description. The prompt is invisible to the manager. If your planner was never called, the description is where to look first.</p>
+<p>What you now know. A team of agents is a manager and specialists, where the manager chooses at run time and a pipeline does not. In Langflow, a specialist is an agent in Tool Mode, plugged into a manager's Tools port. The manager sees each specialist by its tool name and description only. A specialist sees only what the manager sends. Guards belong outside the model: Max Iterations caps the run, and calls multiply across the team. In production, an app calls the flow with an API key, and Langflow stays private and updated.</p>
+<p>What you built. An Interview Desk that calls only the help a request needs, and a fourth specialist you added yourself.</p>
+<div class="lbl ask"><span class="tag">Ask Learners</span>In one line: which job in your own work would you split into specialists, and what would the manager's one-line description of each be?</div>
+<p>Next class we leave the visual builders. You will use an AI code editor to build and then debug an app, and the habits from this class, such as reading the trace instead of guessing, will matter there too.</p>
+<h3>Fast-changing facts for this section</h3>
+<div class="lbl instructor"><span class="tag">Note for Instructor</span>Recheck these the week before you teach, and fix them in place.</div>
+<ul>
+<li>The Langflow version, the install commands, the supported Python versions, and the need to set a superuser for a pip install</li>
+<li>That Groq is still not a built-in provider, and the OpenAI Compatible provider route and base URL</li>
+<li>The Agent component's Tool Mode, Edit Tool Actions, the default tool names and descriptions, and the Max Iterations default</li>
+<li>Whether the Web Search component is still keyless</li>
+<li>The run and responses API request shapes</li>
+<li>Langflow security advisories, and the version of any fixes</li>
+<li>The Groq model name <code>openai/gpt-oss-120b</code> and the free-plan limits</li>
+</ul>
+<h3>Where these facts come from</h3>
+<table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Langflow installation, Python versions, Desktop, Docker</td>
+<td>https://docs.langflow.org/get-started-installation</td>
+</tr>
+<tr>
+<td>Agents, and using agents as tools</td>
+<td>https://docs.langflow.org/agents-tools</td>
+</tr>
+<tr>
+<td>The Agent component and its options</td>
+<td>https://docs.langflow.org/components-agents</td>
+</tr>
+<tr>
+<td>Langflow's OpenAI-compatible responses endpoint</td>
+<td>https://docs.langflow.org/api-openai-responses</td>
+</tr>
+<tr>
+<td>Langflow as an MCP server</td>
+<td>https://docs.langflow.org/mcp-server</td>
+</tr>
+<tr>
+<td>Langflow API keys and authentication</td>
+<td>https://docs.langflow.org/api-keys-and-authentication</td>
+</tr>
+<tr>
+<td>n8n AI Agent Tool node, agents calling agents</td>
+<td>https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.toolaiagent</td>
+</tr>
+<tr>
+<td>CVE-2025-3248</td>
+<td>https://nvd.nist.gov/vuln/detail/CVE-2025-3248</td>
+</tr>
+<tr>
+<td>CVE-2026-33017</td>
+<td>https://nvd.nist.gov/vuln/detail/cve-2026-33017</td>
+</tr>
+<tr>
+<td>US government list of vulnerabilities known to be exploited</td>
+<td>https://www.cisa.gov/known-exploited-vulnerabilities-catalog</td>
+</tr>
+<tr>
+<td>Groq OpenAI compatibility, base URL</td>
+<td>https://console.groq.com/docs/openai</td>
+</tr>
+</tbody>
+</table></div>
+  </main>
+</div>
+
+<button class="theme" id="themeBtn" title="Switch light and dark" aria-label="Switch light and dark">&#9682;</button>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   0. theme
+   ============================================================ */
+try{
+  var saved=localStorage.getItem("c10-theme");
+  if(saved) document.documentElement.setAttribute("data-theme",saved);
+}catch(e){}
+document.getElementById("themeBtn").addEventListener("click",function(){
+  var cur=document.documentElement.getAttribute("data-theme");
+  if(!cur){
+    cur=window.matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
+  }
+  var next=cur==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",next);
+  try{localStorage.setItem("c10-theme",next);}catch(e){}
+});
+
+/* ============================================================
+   1. content is pre-rendered at build time; bind the quizzes
+   ============================================================ */
+var host=document.getElementById("content");
+
+Array.prototype.slice.call(host.querySelectorAll(".quiz")).forEach(function(box){
+  var ans=box.dataset.ans, exp=box.dataset.exp;
+  var verdict=box.querySelector(".verdict");
+  var opts=Array.prototype.slice.call(box.querySelectorAll(".opt"));
+  opts.forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var correct=btn.dataset.k===ans;
+      opts.forEach(function(b){
+        b.disabled=true;
+        if(b.dataset.k===ans) b.classList.add("right");
+        else if(b===btn) b.classList.add("wrong");
+      });
+      verdict.className="verdict show "+(correct?"ok":"no");
+      verdict.querySelector(".vt").textContent=correct
+        ? "Correct. Answer "+ans+"."
+        : "Not that one. The answer is "+ans+".";
+      verdict.querySelector(".vx").textContent=exp;
+    });
+  });
+});
+
+/* ============================================================
+   4. helpers
+   ============================================================ */
+function el(tag,cls,html){
+  var n=document.createElement(tag);
+  if(cls)n.className=cls;
+  if(html!=null)n.innerHTML=html;
+  return n;
+}
+function viz(kicker,title,sub,bodyHTML){
+  var s=el("section","viz");
+  s.innerHTML='<div class="vhead"><div class="vk">'+kicker+'</div><h4>'+title+'</h4><p>'+sub+'</p></div>'+
+              '<div class="vbody">'+bodyHTML+'</div>';
+  return s;
+}
+// insert a node after the heading whose text starts with `prefix`
+function afterHeading(prefix,node){
+  var hs=host.querySelectorAll("h2,h3");
+  for(var i=0;i<hs.length;i++){
+    if(hs[i].textContent.trim().toLowerCase().indexOf(prefix.toLowerCase())===0){
+      var anchor=hs[i], next=anchor.nextElementSibling;
+      // slip past the first paragraph so the teaching line comes first
+      if(next&&next.tagName==="P") anchor=next;
+      anchor.after(node);
+      return true;
+    }
+  }
+  host.appendChild(node);
+  return false;
+}
+function fmtMoney(v){
+  if(v>=1000) return "$"+Math.round(v).toLocaleString();
+  if(v>=1) return "$"+v.toFixed(2);
+  return "$"+v.toFixed(4);
+}
+
+/* helpers shared by the Class 8 visualizers */
+function afterPara(fragment,node){
+  var ps=host.querySelectorAll("p,.lbl");
+  for(var i=0;i<ps.length;i++){
+    if(ps[i].textContent.indexOf(fragment)!==-1){ ps[i].after(node); return true; }
+  }
+  host.appendChild(node); return false;
+}
+function esc8(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function seg8(root,sel,items,cur,onPick){
+  root.querySelector(sel).innerHTML=items.map(function(t,i){
+    return '<button data-i="'+i+'"'+(i===cur?' class="on"':'')+'>'+esc8(t)+'</button>';
+  }).join("");
+  Array.prototype.slice.call(root.querySelectorAll(sel+" button")).forEach(function(b){
+    b.addEventListener("click",function(){onPick(+b.dataset.i);});
+  });
+}
+var CARD8='border:1px solid var(--rule-2);border-radius:10px;padding:12px 13px;background:var(--paper)';
+var KICK8='font:650 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;';
+function chip10(txt,tone){
+  var c=tone==="ok"?"var(--accent)":tone==="bad"?"var(--rose)":tone==="mid"?"var(--amber)":"var(--ink-3)";
+  return '<span style="display:inline-block;font:600 11.5px var(--sans);letter-spacing:.04em;padding:3px 9px;border-radius:99px;border:1px solid '+c+';color:'+c+'">'+esc8(txt)+'</span>';
+}
+function box10(name,state){
+  var bg=state==="needed"?"var(--accent-soft)":"transparent";
+  var bd=state==="needed"?"var(--accent)":state==="wasted"?"var(--amber)":"var(--rule-2)";
+  var col=state==="needed"?"var(--accent)":state==="wasted"?"var(--amber)":"var(--ink-3)";
+  var lab=state==="needed"?"runs, needed":state==="wasted"?"runs, not needed":"skipped";
+  return '<div style="flex:1;min-width:110px;border:1px solid '+bd+';background:'+bg+';border-radius:9px;padding:10px 11px;'+(state==="skipped"?'opacity:.6':'')+'">'+
+    '<div style="font:600 13px var(--sans);color:var(--ink);margin-bottom:3px">'+esc8(name)+'</div>'+
+    '<div style="font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:'+col+'">'+lab+'</div></div>';
+}
+
+/* ============================================================
+   VISUALIZER 1 - pipeline versus manager
+   ============================================================ */
+(function(){
+  var SP=[{k:"coach",n:"Interview Coach"},{k:"brief",n:"Company Briefer"},{k:"resume",n:"Resume Reviewer"}];
+  var REQ=[
+    {q:"Questions only for a Backend role",need:["coach"]},
+    {q:"What does Razorpay do?",need:["brief"]},
+    {q:"Questions, company notes and a resume review",need:["coach","brief","resume"]},
+    {q:"Hello, what can you do?",need:[]}
+  ];
+  var html=
+    '<div class="ctl two">'+
+      '<div><label>Request</label><div class="seg" id="e1Q" style="flex-direction:column;align-items:stretch"></div></div>'+
+      '<div><label>Design</label><div class="seg" id="e1D"></div></div>'+
+    '</div>'+
+    '<div id="e1Row" style="display:flex;gap:8px;flex-wrap:wrap"></div>'+
+    '<div class="stats" id="e1Stats"></div>'+
+    '<div class="note" id="e1Note"></div>';
+  var v=viz("Visualizer 1","Pipeline or manager?",
+    "Pick a request and a design. See which specialists run, and which of those runs were wasted.",html);
+  afterPara("Use the visualizer below. Pick a request and compare",v);
+  var q=2,d=0;
+  function render(){
+    seg8(v,"#e1Q",REQ.map(function(r){return r.q;}),q,function(i){q=i;render();});
+    seg8(v,"#e1D",["Pipeline","Manager"],d,function(i){d=i;render();});
+    var need=REQ[q].need, runs=0, wasted=0, h='';
+    SP.forEach(function(s){
+      var isNeed=need.indexOf(s.k)>-1, ran=(d===0)||isNeed, st;
+      if(!ran) st="skipped"; else st=isNeed?"needed":"wasted";
+      if(ran){runs++; if(!isNeed) wasted++;}
+      h+=box10(s.n,st);
+    });
+    v.querySelector("#e1Row").innerHTML=h;
+    v.querySelector("#e1Stats").innerHTML=
+      '<div class="stat"><div class="sl">Specialists run</div><div class="sv">'+runs+'</div></div>'+
+      '<div class="stat"><div class="sl">Wasted runs</div><div class="sv'+(wasted?' w':' a')+'">'+wasted+'</div></div>'+
+      '<div class="stat"><div class="sl">Who chose</div><div class="sv" style="font-size:.95rem">'+(d===0?'You, in advance':'The manager, now')+'</div></div>';
+    v.querySelector("#e1Note").textContent=d===0
+      ?"A pipeline runs every step for every request. It is simple and predictable, and right when every step is always needed. Here it wastes work and gives the resume reviewer nothing to review."
+      :(need.length===0
+        ?"The manager answers a greeting itself and calls nobody. The price is one extra model call to decide, and a decision that can be wrong. That is why Sections 5 and 6 are about checking and limiting it."
+        :"The manager chooses from the request. It costs an extra model call to decide, and it can choose wrongly. That is why Sections 5 and 6 are about checking and limiting it.");
+  }
+  render();
+})();
+
+/* ============================================================
+   VISUALIZER 2 - n8n or Langflow
+   ============================================================ */
+(function(){
+  var JOBS=[
+    {j:"Every morning at 8, post new support tickets to Slack",v:"n8n",c:"A schedule and app connections. This is plumbing around the world, which n8n is built for."},
+    {j:"Tune an agent's prompts and compare answers in a chat panel",v:"Langflow",c:"The agent is the product. Langflow shows each component's output and has a built-in chat to test it."},
+    {j:"Serve the Interview Desk as an API for my web app",v:"Langflow",c:"Every Langflow flow gets an endpoint. Your app calls it with a key."},
+    {j:"When a form is submitted, add a CRM row and message Telegram",v:"n8n",c:"A trigger and two app steps. No reasoning is needed, so no agent is needed either."},
+    {j:"My web app calls the desk, then the result goes to email and a sheet",v:"Both",c:"Langflow runs the agents. n8n takes the result and does the app work, calling Langflow with a plain HTTP request."},
+    {j:"A manager agent that calls specialist agents",v:"Either",c:"Both tools can nest agents. Choose by what else the job needs: triggers and apps point to n8n, tuning and serving an agent point to Langflow."}
+  ];
+  var html=
+    '<div class="seg" id="e2J" style="flex-direction:column;align-items:stretch;margin-bottom:14px"></div>'+
+    '<div id="e2Out" style="'+CARD8+'"></div>'+
+    '<div class="stats" id="e2Stats"></div>'+
+    '<div class="note">There is no winner. The question is what the job is built around: the world around the agent, or the agent itself.</div>';
+  var v=viz("Visualizer 2","Which tool fits the job?",
+    "Pick a job. See which tool it points to, and why.",html);
+  afterPara("Use the visualizer below. Pick a job and see which tool fits",v);
+  var cur=0;
+  function render(){
+    seg8(v,"#e2J",JOBS.map(function(x){return x.j;}),cur,function(i){cur=i;render();});
+    var x=JOBS[cur];
+    v.querySelector("#e2Out").innerHTML=
+      '<div style="'+KICK8+'color:var(--accent)">Points to: '+esc8(x.v)+'</div>'+
+      '<div style="font-size:14px;line-height:1.6;color:var(--ink-2)">'+esc8(x.c)+'</div>';
+    v.querySelector("#e2Stats").innerHTML=
+      '<div class="stat"><div class="sl">Verdict</div><div class="sv a" style="font-size:.95rem">'+esc8(x.v)+'</div></div>'+
+      '<div class="stat"><div class="sl">Could the other do it?</div><div class="sv" style="font-size:.95rem">'+(x.v==="Either"||x.v==="Both"?"Yes":"Yes, with more effort")+'</div></div>';
+  }
+  render();
+})();
+
+/* ============================================================
+   VISUALIZER 3 - what each part of the desk can see
+   ============================================================ */
+(function(){
+  var P=[
+    {n:"Chat Input",what:"Where the student's message enters the flow.",sees:"Nothing. It only passes the message on.",tools:"None",chat:"n/a",note:"It is the front door, like the trigger in Class 8."},
+    {n:"Desk Manager",what:"An Agent component with the manager instructions. It decides who to call and writes the final plan.",sees:"The whole chat, its own instructions, and the name and description of each specialist tool.",tools:"Three: the specialists",chat:"Yes",note:"It does not see the specialists' instructions, only how they are described."},
+    {n:"Interview Coach",what:"An Agent in Tool Mode. Writes five mock questions.",sees:"Its own instructions and the text the manager put in the call.",tools:"None",chat:"No",note:"It cannot see the chat, the resume, or the other specialists."},
+    {n:"Company Briefer",what:"An Agent in Tool Mode with a search tool of its own.",sees:"Its own instructions, the text in the call, and search results.",tools:"One: Web Search",chat:"No",note:"The manager never calls the search itself. The briefer owns it."},
+    {n:"Web Search",what:"A component in Tool Mode. Searches the web with no key.",sees:"A search query from the briefer.",tools:"n/a",chat:"No",note:"It can be slow or blocked on some networks. NO DATA FOUND is the designed answer then."},
+    {n:"Resume Reviewer",what:"An Agent in Tool Mode. Gives three fixes for a resume.",sees:"Its own instructions and the text in the call, which must include the resume.",tools:"None",chat:"No",note:"If the resume is missing from the call, it replies NO RESUME RECEIVED."},
+    {n:"Chat Output",what:"Shows the manager's final answer in the chat.",sees:"The manager's reply only.",tools:"None",chat:"n/a",note:"Specialist answers go to the manager, not to the student."}
+  ];
+  var html=
+    '<div class="seg" id="e3Seg" style="margin-bottom:14px"></div>'+
+    '<div id="e3Body" style="'+CARD8+'"></div>'+
+    '<div class="stats" id="e3Stats"></div>'+
+    '<div class="note">Only the manager sees the chat. Every specialist works from one piece of text. What you want a specialist to know, the manager must say.</div>';
+  var v=viz("Visualizer 3","What each part of the desk can see",
+    "Click a part to see what it is and what is visible to it.",html);
+  afterPara("Use the visualizer below. Click each part of the desk",v);
+  var cur=1;
+  function render(){
+    seg8(v,"#e3Seg",P.map(function(p){return p.n;}),cur,function(i){cur=i;render();});
+    var p=P[cur];
+    v.querySelector("#e3Body").innerHTML=
+      '<div style="'+KICK8+'color:var(--accent)">'+esc8(p.n)+'</div>'+
+      '<div style="font-size:14px;line-height:1.6;color:var(--ink-2);margin-bottom:8px"><b style="color:var(--ink)">What it is.</b> '+esc8(p.what)+'</div>'+
+      '<div style="font-size:14px;line-height:1.6;color:var(--ink-2);margin-bottom:8px"><b style="color:var(--ink)">What it sees.</b> '+esc8(p.sees)+'</div>'+
+      '<div style="font-size:13px;color:var(--ink-3)">'+esc8(p.note)+'</div>';
+    v.querySelector("#e3Stats").innerHTML=
+      '<div class="stat"><div class="sl">Sees the chat?</div><div class="sv'+(p.chat==="Yes"?' a':(p.chat==="No"?' w':''))+'" style="font-size:.95rem">'+esc8(p.chat)+'</div></div>'+
+      '<div class="stat"><div class="sl">Tools</div><div class="sv" style="font-size:.95rem">'+esc8(p.tools)+'</div></div>';
+  }
+  render();
+})();
+
+/* ============================================================
+   VISUALIZER 4 - the two breaks
+   ============================================================ */
+(function(){
+  var RESUME="Aarav Mehta, Bengaluru. B.Tech CS 2025. Software Intern, 6 months: worked on backend tasks. Projects: Library app, Chat app. Skills: Java, Python, SQL.";
+  var html=
+    '<div class="ctl two">'+
+      '<div><label>Tool names and descriptions</label><div class="seg" id="e4A"></div></div>'+
+      '<div><label>Manager rule 2: pass the resume</label><div class="seg" id="e4B"></div></div>'+
+    '</div>'+
+    '<div style="font:650 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px">What the manager sees: its tool menu</div>'+
+    '<div id="e4Menu" style="'+CARD8+';margin-bottom:12px"></div>'+
+    '<div style="font:650 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px">Turn 2: "Now review it for a Backend Engineer role."</div>'+
+    '<div id="e4Call" style="'+CARD8+'"></div>'+
+    '<div class="stats" id="e4Stats"></div>'+
+    '<div class="note">The menu is fixed by your settings, so it is the same every time. What the model does with a poor menu varies, and a strong model may guess right. Check the menu and the call text, not just the answer.</div>';
+  var v=viz("Visualizer 4","The two breaks, side by side",
+    "Switch the two fixes on and off. Read the menu the manager sees, and the text the Resume Reviewer receives.",html);
+  afterPara("Use the visualizer below. Change the tool descriptions",v);
+  var written=false,rule=false;
+  var GEN="Define the agent's instructions, then enter a task to complete using tools.";
+  function render(){
+    seg8(v,"#e4A",["Defaults","Written by you"],written?1:0,function(i){written=i===1;render();});
+    seg8(v,"#e4B",["Absent","Present"],rule?1:0,function(i){rule=i===1;render();});
+    var rows=written?[
+      ["interview_coach","Writes 5 mock interview questions for a role."],
+      ["company_briefer","Researches what a company does, using web search."],
+      ["resume_reviewer","Gives 3 fixes for a resume against a role."]
+    ]:[
+      ["Call_Agent_message_response_Agent-k3Fq2",GEN],
+      ["Call_Agent_message_response_Agent-Zp81c",GEN],
+      ["Call_Agent_message_response_Agent-m0TxW",GEN]
+    ];
+    v.querySelector("#e4Menu").innerHTML=rows.map(function(r){
+      return '<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--rule-2);font-size:13px;line-height:1.5">'+
+        '<code style="flex:0 0 auto;max-width:48%;word-break:break-all;color:var(--accent)">'+esc8(r[0])+'</code><span style="color:var(--ink-2)">'+esc8(r[1])+'</span></div>';
+    }).join("")+(written?'':'<div style="font-size:12px;color:var(--ink-3);margin-top:8px">The IDs shown are examples. Yours will differ, but the three descriptions will be identical.</div>');
+    var sent=rule?("Role: Backend Engineer. Resume: "+RESUME):"Review it for a Backend Engineer role.";
+    var reply=rule?"3 fixes: (1) Replace \"worked on backend tasks\" with what you built and the result. (2) Add one number to each project. (3) Name the frameworks you used.":"NO RESUME RECEIVED";
+    v.querySelector("#e4Call").innerHTML=
+      '<div style="font-size:13px;color:var(--ink-3);margin-bottom:4px">Text the Resume Reviewer received</div>'+
+      '<div style="font:500 13px var(--mono);color:var(--ink);margin-bottom:10px;word-break:break-word">'+esc8(sent)+'</div>'+
+      '<div style="font-size:13px;color:var(--ink-3);margin-bottom:4px">What it can reply</div>'+
+      '<div style="font:500 13px var(--mono);color:'+(rule?'var(--accent)':'var(--rose)')+'">'+esc8(reply)+'</div>';
+    v.querySelector("#e4Stats").innerHTML=
+      '<div class="stat"><div class="sl">Tools distinguishable?</div><div class="sv'+(written?' a':' w')+'" style="font-size:.95rem">'+(written?'Yes':'No')+'</div></div>'+
+      '<div class="stat"><div class="sl">Resume reached reviewer?</div><div class="sv'+(rule?' a':' w')+'" style="font-size:.95rem">'+(rule?'Yes':'No')+'</div></div>';
+  }
+  render();
+})();
+
+/* ============================================================
+   VISUALIZER 5 - calls multiply across the team
+   ============================================================ */
+(function(){
+  var html=
+    '<div class="ctl three">'+
+      '<div><label>Specialists called <span class="v" id="e5Sv"></span></label><input type="range" id="e5S" min="0" max="3" value="3"></div>'+
+      '<div><label>Model calls per specialist <span class="v" id="e5Cv"></span></label><input type="range" id="e5C" min="1" max="4" value="2"></div>'+
+      '<div><label>Manager Max Iterations <span class="v" id="e5Mv"></span></label><input type="range" id="e5M" min="1" max="15" value="6"></div>'+
+    '</div>'+
+    '<div id="e5Row" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"></div>'+
+    '<div style="font-size:12.5px;color:var(--ink-3)">Filled boxes are manager calls that fit under the limit. Outlined boxes are specialist calls. A red box is a manager call the limit would block.</div>'+
+    '<div class="stats" id="e5Stats"></div>'+
+    '<div class="note" id="e5Note"></div>';
+  var v=viz("Visualizer 5","Model calls add up across the team",
+    "Set how many specialists are called, how many calls each makes, and the manager's limit.",html);
+  afterPara("Use the visualizer below. Set how many specialists are called",v);
+  var S=v.querySelector("#e5S"),C=v.querySelector("#e5C"),M=v.querySelector("#e5M");
+  function render(){
+    var s=+S.value,c=+C.value,m=+M.value;
+    v.querySelector("#e5Sv").textContent=s; v.querySelector("#e5Cv").textContent=c; v.querySelector("#e5Mv").textContent=m;
+    var need=s===0?1:s+1;               /* worst case: one specialist at a time, then the answer */
+    var ok=need<=m, h='';
+    for(var i=1;i<=need;i++){
+      var blocked=i>m;
+      h+='<div style="min-width:34px;text-align:center;padding:7px 6px;border-radius:7px;font:600 12.5px var(--mono);border:1px solid '+(blocked?'var(--rose)':'var(--accent)')+';'+
+        (blocked?'color:var(--rose)':'background:var(--accent-soft);color:var(--accent)')+'">M'+i+'</div>';
+    }
+    for(var j=1;j<=s*c;j++){
+      h+='<div style="min-width:34px;text-align:center;padding:7px 6px;border-radius:7px;font:600 12.5px var(--mono);border:1px solid var(--rule-2);color:var(--ink-3)">S'+j+'</div>';
+    }
+    v.querySelector("#e5Row").innerHTML=h;
+    var total=need+s*c;
+    v.querySelector("#e5Stats").innerHTML=
+      '<div class="stat"><div class="sl">Manager calls needed</div><div class="sv">'+need+'</div></div>'+
+      '<div class="stat"><div class="sl">Total model calls</div><div class="sv w">'+total+'</div></div>'+
+      '<div class="stat"><div class="sl">Limit result</div><div class="sv'+(ok?' a':' w')+'" style="font-size:.95rem">'+(ok?'Fits':'Stops at '+m+' of '+need)+'</div></div>';
+    v.querySelector("#e5Note").textContent=ok
+      ?"The run finishes. The manager limit counts only the manager's own calls. Each specialist has its own limit, so the worst case is the manager's limit times each specialist's limit."
+      :"The manager hits its limit before it can write the answer, and you see the text Model call limits exceeded. This is the guard working. Raise the limit only if the request really needs more rounds.";
+  }
+  [S,C,M].forEach(function(el){el.addEventListener("input",render);});
+  render();
+})();
+
+/* ============================================================
+   VISUALIZER 6 - exposure check
+   ============================================================ */
+(function(){
+  var ITEMS=[
+    {k:"login",t:"Login is on",def:true,bad:"The login is off, so anyone who reaches Langflow can use it, and it can run code."},
+    {k:"key",t:"Apps call flows with an API key",def:true,bad:"Calls are open. Anyone who can reach the flow can run it and spend your model quota."},
+    {k:"upd",t:"Langflow is on a current version",def:true,bad:"An old version may carry the known flaws, fixed in 1.3.0 and 1.9.0, that let attackers run code with no login."},
+    {k:"pub",t:"The editor is reachable from the internet",def:false,bad:"Both known attacks needed only a network path to the server. Keep the editor private and put your own app in front of it."},
+    {k:"sec",t:"Real keys are inside an exported flow",def:false,bad:"The file is easy to share by accident, and it would carry your key with it. Keep keys in the provider settings."}
+  ];
+  var state={};ITEMS.forEach(function(i){state[i.k]=i.def;});
+  var html=
+    '<div id="e6T" style="display:grid;gap:8px;margin-bottom:14px"></div>'+
+    '<div id="e6Out" style="'+CARD8+'"></div>'+
+    '<div class="stats" id="e6Stats"></div>'+
+    '<div class="note">Most of the safety comes from the first four lines. Langflow is a server that can run code, so it gets the care any server gets.</div>';
+  var v=viz("Visualizer 6","Is this Langflow safe to run?",
+    "Switch each setting to match a situation. Read what the risk is, and why.",html);
+  afterPara("Use the visualizer below. Switch settings on and off",v);
+  function problems(){
+    var p=[];
+    if(!state.login) p.push("login");
+    if(!state.key) p.push("key");
+    if(!state.upd) p.push("upd");
+    if(state.pub) p.push("pub");
+    if(state.sec) p.push("sec");
+    return p;
+  }
+  function render(){
+    v.querySelector("#e6T").innerHTML=ITEMS.map(function(i){
+      return '<label style="display:flex;gap:9px;align-items:flex-start;text-transform:none;letter-spacing:0;font:500 13.5px var(--sans);color:var(--ink-2);margin:0;cursor:pointer">'+
+        '<input type="checkbox" data-k="'+i.k+'"'+(state[i.k]?' checked':'')+' style="margin-top:3px"> <span>'+esc8(i.t)+'</span></label>';
+    }).join("");
+    Array.prototype.slice.call(v.querySelectorAll("#e6T input")).forEach(function(c){
+      c.addEventListener("change",function(){state[c.dataset.k]=c.checked;render();});
+    });
+    var p=problems(), level, tone;
+    if(state.pub&&(!state.login||!state.upd)){level="Critical";tone="bad";}
+    else if(state.pub){level="High";tone="bad";}
+    else if(p.length){level="Medium";tone="mid";}
+    else {level="Low";tone="ok";}
+    var h='<div style="'+KICK8+'color:'+(tone==="bad"?'var(--rose)':tone==="mid"?'var(--amber)':'var(--accent)')+'">Risk: '+level+'</div>';
+    if(!p.length){h+='<div style="font-size:14px;line-height:1.6;color:var(--ink-2)">Login on, calls keyed, version current, editor private, no keys in exports. This is the setup from Section 7.</div>';}
+    else{
+      h+='<ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.6;color:var(--ink-2)">'+
+        ITEMS.filter(function(i){return p.indexOf(i.k)>-1;}).map(function(i){return '<li>'+esc8(i.bad)+'</li>';}).join("")+'</ul>';
+    }
+    v.querySelector("#e6Out").innerHTML=h;
+    v.querySelector("#e6Stats").innerHTML=
+      '<div class="stat"><div class="sl">Settings to fix</div><div class="sv'+(p.length?' w':' a')+'">'+p.length+'</div></div>'+
+      '<div class="stat"><div class="sl">Risk</div><div class="sv'+(tone==="ok"?' a':' w')+'" style="font-size:.95rem">'+level+'</div></div>';
+  }
+  render();
+})();
+/* ============================================================
+   5. table of contents and scroll state
+   ============================================================ */
+(function(){
+  var hs=Array.prototype.slice.call(host.querySelectorAll("h2"));
+  var toc=document.getElementById("toc");
+
+  hs.forEach(function(h,i){
+    if(!h.id) h.id="s"+i;
+    var label=h.dataset.label||h.textContent.trim();
+    var mins=h.dataset.mins||"";
+    var a=document.createElement("a");
+    a.href="#"+h.id;
+    a.innerHTML=label+(mins?'<span class="mins">'+mins+'m</span>':'');
+    toc.appendChild(a);
+  });
+
+  var links=Array.prototype.slice.call(toc.querySelectorAll("a"));
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(!e.isIntersecting) return;
+        links.forEach(function(l){
+          l.classList.toggle("active",l.getAttribute("href")==="#"+e.target.id);
+        });
+      });
+    },{rootMargin:"-10% 0px -80% 0px"});
+    hs.forEach(function(h){io.observe(h);});
+  }
+})();
+
+})();
+</script>
+</body>
+</html>
